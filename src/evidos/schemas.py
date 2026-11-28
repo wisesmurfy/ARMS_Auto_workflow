@@ -24,6 +24,12 @@ schemas.py — 모듈 A의 단계 사이를 오가는 데이터 모양 (단일 �
   list[PubMedRecord]  논문 1편: PMID·제목·초록·저널·연도·출판유형
 
   ── A2.5: 등급화 (ADR-0006) ──
+  TopicFrame + OptionSet
+    │ LLM이 Part마다 검색식 작성
+    ▼
+  SearchPlan        구성안마다 OptionQueries: Part 1·2·3 검색식 3개
+    │ pubmed_client.search / fetch (Part마다)
+    ▼
   Part + list[PubMedRecord]
     │ LLM이 논문마다 판정
     ▼
@@ -131,6 +137,19 @@ class PubMedRecord(_Schema):
 
 
 # ── A2.5: 등급화 (ADR-0006) ─────────────────────────────────────────────────
+
+
+class OptionQueries(_Schema):
+    """구성안 1개의 Part별 PubMed 검색식. 몇 번째 안인지는 SearchPlan.options의 위치로 정한다."""
+
+    # [Part 1, Part 2, Part 3]. 예) "(vitamin D) AND (fracture) AND (aged) AND (mechanism)"
+    queries: list[str] = Field(min_length=3, max_length=3, description="Part 1·2·3 PubMed 검색식")
+
+
+class SearchPlan(_Schema):
+    """[LLM 출력] 구성안마다 Part별 검색식. 구성안 수는 OptionSet과 같아야 한다(코드가 확인)."""
+
+    options: list[OptionQueries] = Field(min_length=1, max_length=3)
 
 
 class PaperJudgment(_Schema):
