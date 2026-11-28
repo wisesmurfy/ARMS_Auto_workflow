@@ -15,3 +15,10 @@
 | 9 | `f"- {이름}: {값}"` | f-문자열. 따옴표 앞 `f`가 있으면 `{ }` 안의 변수 값이 글자 속에 채워진다 | module_a/build_options.py:30 | 0 |
 | 10 | `for 키, 값 in 사전.items():` | 사전(dict)의 (이름, 내용) 쌍을 하나씩 꺼내 두 변수에 나눠 담으며 반복한다 | module_a/build_options.py:27 | 0 |
 | 11 | `yield 값` | 함수가 끝나기 전에 값을 하나 "먼저 내보내고" 잠깐 멈춘다. 다음 값을 달라고 하면 그 자리부터 이어서 실행한다 | pipeline.py:40 | 0 |
+| 12 | `from datetime import date` / `칸: date` | 날짜(연-월-일) 타입. Pydantic이 "2026-11-28" 같은 글자를 진짜 날짜로 바꿔 줘서 날짜 계산을 할 수 있다 | schemas.py:108 | 0 |
+| 13 | `[식 for x in 목록]` | 리스트 컴프리헨션. 목록의 항목마다 식을 적용해 새 목록을 한 줄로 만든다 | pubmed_parse.py:67 | 0 |
+| 14 | `A if 조건 else B` | 조건이 참이면 A, 거짓이면 B를 값으로 쓴다 (한 줄짜리 if) | pubmed_parse.py:46 | 0 |
+| 15 | `global 이름` | 함수 안에서 파일 맨 위 변수를 바꾸겠다는 선언. 없으면 함수 안에 같은 이름의 새 변수가 생긴다 | pubmed_client.py:59 | 0 |
+| 16 | `{**사전, "키": 값} \| {...}` | `**`는 사전 내용을 펼쳐 넣고, `\|`는 두 사전을 합친다 | pubmed_client.py:92 | 0 |
+| 17 | `[x] = 목록` | 목록에 정확히 1개가 있다고 보고 꺼낸다. 0개·2개면 오류 | tests/test_pubmed_parse.py | 0 |
+| 18 | `def __call__(self, ...)` | 객체를 함수처럼 부를 수 있게 한다. 테스트에서 가짜 함수 대신 쓴다 | tests/test_pubmed_client.py | 0 |

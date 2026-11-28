@@ -2,7 +2,7 @@
 test_docs_sync.py — 코드를 바꾸고 문서를 안 고치면 실패하는 테스트 (CLAUDE.md Definition of Done)
 
   코드 (단일 출처)                     문서
-  schemas.py의 모델·필드      ──► ARCHITECTURE.md "모듈 A 데이터 흐름" 그림에 모두 있는가
+  schemas.py의 모델·필드      ──► ARCHITECTURE.md 데이터 흐름 그림(모듈 A·PubMed)에 모두 있는가
   src/evidos/*.py 파일        ──► ARCHITECTURE.md "파일 역할" 표에 모두 있는가
   src/evidos/module_* 폴더    ──► ARCHITECTURE.md 모듈 표에서 "예정"이 아닌가
   ARCHITECTURE.md의 ADR 링크  ──► docs/decisions/에 실제 파일이 있는가
@@ -29,12 +29,21 @@ def _section(heading: str) -> str:
     return ARCHITECTURE[start:] if end == -1 else ARCHITECTURE[start:end]
 
 
-SCHEMA_MODELS = [schemas.TopicFrame, schemas.OptionSet, schemas.Option, schemas.Part]
+SCHEMA_MODELS = [  # (모델, 그 모델이 그려진 ARCHITECTURE.md 절)
+    (schemas.TopicFrame, "모듈 A 데이터 흐름"),
+    (schemas.OptionSet, "모듈 A 데이터 흐름"),
+    (schemas.Option, "모듈 A 데이터 흐름"),
+    (schemas.Part, "모듈 A 데이터 흐름"),
+    (schemas.SearchResult, "PubMed 검색 데이터 흐름"),
+    (schemas.PubMedRecord, "PubMed 검색 데이터 흐름"),
+]
 
 
-@pytest.mark.parametrize("model", SCHEMA_MODELS, ids=lambda m: m.__name__)
-def test_data_flow_lists_every_schema_field(model: type[BaseModel]):
-    data_flow = _section("모듈 A 데이터 흐름")
+@pytest.mark.parametrize(
+    ("model", "heading"), SCHEMA_MODELS, ids=[m.__name__ for m, _ in SCHEMA_MODELS]
+)
+def test_data_flow_lists_every_schema_field(model: type[BaseModel], heading: str):
+    data_flow = _section(heading)
     assert model.__name__ in data_flow
     missing = [name for name in model.model_fields if not re.search(rf"\b{name}\b", data_flow)]
     assert not missing, f"ARCHITECTURE.md 데이터 흐름에 {model.__name__}의 칸이 없음: {missing}"

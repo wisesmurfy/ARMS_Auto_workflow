@@ -17,7 +17,7 @@
 - 의학 규칙의 단일 출처: docs/guideline-summary.md
 
 ## Scope (v1)
-- 구현 중: 모듈 A (A1 분석, A2 구성안, A3 선택) + 웹 화면 (ADR-0005)
+- 구현 중: 모듈 A (A1 분석, A2 구성안, A3 선택) + 웹 화면 (ADR-0005), 모듈 B 기초 (`pubmed_client.py`: 키 없이 동작, `NCBI_API_KEY`는 선택)
 - 하지 않음: Embase, A/B/C 등급화(A2.5 자리만 유지: `grade: None`)
 
 ## Definition of Done (코드를 바꾸면 같은 작업 안에서 문서도 갱신)
