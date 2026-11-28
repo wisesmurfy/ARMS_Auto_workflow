@@ -24,7 +24,7 @@ def _record(pmid: str, year: int = 2020, types: tuple[str, ...] = ("Journal Arti
     return PubMedRecord(pmid=pmid, title="t", journal="j", year=year, publication_types=list(types))
 
 
-def _judge(pmid: str, match: bool = True, human: bool = True, synthesis: bool = False):
+def _judge(pmid: str, match: bool = True, human: str = "예", synthesis: bool = False):
     return PaperJudgment(
         pmid=pmid, matches_part=match, human_population=human, is_synthesis=synthesis, reason="r"
     )
@@ -53,7 +53,7 @@ def test_grade_c_when_two_or_fewer_match():
 
 
 def test_grade_c_when_no_human_study():
-    result = _grade([_judge(p, human=False, synthesis=True) for p in PMIDS])  # 동물 연구뿐
+    result = _grade([_judge(p, human="아니오", synthesis=True) for p in PMIDS])  # 동물 연구뿐
     assert result.grade == "C"
     assert result.unmet == ["P와 맞는 사람 연구 없음"]
 
@@ -88,3 +88,10 @@ def test_recent_window_includes_search_year_minus_nine():
     assert _grade(judgments, [_record(p, year=2017) for p in PMIDS]).grade == "A"
     old = _grade(judgments, [_record(p, year=2016) for p in PMIDS])
     assert (old.grade, old.has_recent) == ("B", False)
+
+
+def test_partly_human_review_counts_as_human():
+    judgments = [_judge(p, human="아니오", synthesis=True) for p in PMIDS]
+    judgments[0] = _judge("0", human="일부", synthesis=True)  # 동물·사람이 섞인 리뷰 1편
+    result = _grade(judgments)
+    assert (result.has_human, result.grade) == (True, "A")

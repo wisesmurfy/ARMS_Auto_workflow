@@ -66,7 +66,7 @@ def grade_part(
     first_recent_year = search.searched_on.year - RECENT_YEARS + 1
     has_synthesis = any(j.is_synthesis for _, j in matched)
     has_recent = any(r.year is not None and r.year >= first_recent_year for r, _ in matched)
-    has_human = any(j.human_population for _, j in matched)
+    has_human = any(j.human_population != "아니오" for _, j in matched)  # "일부"도 사람 연구로 셈
 
     checked = len(top)
     unmet = [

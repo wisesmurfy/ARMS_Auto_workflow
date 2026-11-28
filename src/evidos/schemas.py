@@ -50,6 +50,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
 Grade = Literal["A", "B", "C", "판정 보류"]  # 가이드라인 3항
+# "일부" = 동물·세포와 사람 연구가 섞인 리뷰 등. 등급 계산은 "예"와 같고 화면에만 ▲ (사용자 결정)
+HumanMatch = Literal["예", "일부", "아니오"]
 
 
 class _Schema(BaseModel):
@@ -158,7 +160,7 @@ class PaperJudgment(_Schema):
     pmid: str = Field(description="PMID")
     # 초록 등으로 적합성을 확인할 수 없으면 False (가이드라인 3항)
     matches_part: bool = Field(description="Part의 역할·P·E/I·O와 일치")
-    human_population: bool = Field(description="P와 맞는 사람 대상 연구")
+    human_population: HumanMatch = Field(description="P와 맞는 사람 대상 연구")
     is_synthesis: bool = Field(
         description="적합한 종합 근거 (체계적 문헌고찰·메타분석·리뷰·가이드라인)"
     )
