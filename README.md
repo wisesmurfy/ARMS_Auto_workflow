@@ -155,6 +155,7 @@ docs/
 | [0003](docs/decisions/0003-pubmed-only-v1.md) | Use PubMed only for literature search in v1 |
 | [0004](docs/decisions/0004-claude-as-llm-provider.md) | Use the Claude API as the in-app LLM |
 | [0005](docs/decisions/0005-web-ui-on-vercel.md) | Ship Module A as a web app (FastAPI + HTML on Vercel) |
+| [0006](docs/decisions/0006-exploratory-search-before-selection.md) | Grade each Part with a quick PubMed search *before* selection; deep search (B) only after |
 
 ## Evaluation
 

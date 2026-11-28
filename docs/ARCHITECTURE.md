@@ -36,7 +36,7 @@ ARMS EvidOS는 **Workflow**다. 순서는 코드(`pipeline.py`)가 정하고, LL
 | 모듈 | 하는 일 | 넣는 것 | 나오는 것 | 상태 |
 |---|---|---|---|---|
 | A | 주제를 P·E/I·C·O로 분해하고 3-Part 구성안 3개 중 사람이 1개 선택 | 주제 문장 | `selected_option.json` | v1 개발 중 |
-| B | 선택된 구성안으로 PubMed 검색 | `selected_option.json` | `records.json` | 개발 중 (PubMed 연결만, Step 10) |
+| B | 선택된 구성안으로 PubMed 심층검색(Q2). 선택 전 탐색 검색(Q1)은 A2.5 ([ADR-0006](decisions/0006-exploratory-search-before-selection.md)) | `selected_option.json` | `records.json` | 개발 중 (PubMed 연결만, Step 10) |
 | C | 관련성 → 근거 수준 → 최신성 → 저널 품질 순으로 선별 | `records.json` | `selected_studies.json` | 예정 |
 | D | 문헌 요약과 원고 초안(Word) 작성 | `selected_studies.json` | 원고 초안 | 예정 |
 
@@ -55,7 +55,8 @@ TopicFrame  {population, exposure, comparison, outcome,
 OptionSet   {options: Option ×1~3, recommended, recommendation_reason, shortfall_reason?}
              Option = {name, flow, strength, parts: Part ×3}
              Part   = {title, role, rationale, bridge_question, grade}
-  │  [A2.5] 근거 등급화 자리 — v1은 grade: None, LLM 스키마에서 제외 (ADR-0002)
+  │  [A2.5] 근거 등급화 자리 — 지금은 grade: None, LLM 스키마에서 제외 (ADR-0002)
+  │         구현 예정: Part별 PubMed 탐색 검색 → 일치 판정 → 코드가 A/B/C 계산 (ADR-0006)
   ▼
   │  [A3] 웹 화면에서 사람이 1개 선택 (Gate, ADR-0005)
   ▼

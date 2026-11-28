@@ -154,6 +154,7 @@ docs/
 | [0003](docs/decisions/0003-pubmed-only-v1.md) | v1의 문헌 검색은 PubMed만 쓴다 |
 | [0004](docs/decisions/0004-claude-as-llm-provider.md) | 앱 안의 LLM은 Claude API를 쓴다 |
 | [0005](docs/decisions/0005-web-ui-on-vercel.md) | 모듈 A를 웹 앱으로 제공한다 (FastAPI + HTML, Vercel) |
+| [0006](docs/decisions/0006-exploratory-search-before-selection.md) | 고르기 전에 Part마다 PubMed 탐색 검색으로 등급을 매기고, 심층검색(B)은 고른 뒤에만 한다 |
 
 ## 검증
 
