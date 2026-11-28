@@ -159,6 +159,7 @@ docs/
 ## Evaluation
 
 - **Code tests** (`uv run pytest`, free): the LLM is replaced by a fake, so the tests check behavior — retry and refusal handling, step order, password gate, that `grade` never reaches the model, that the UI never uses `innerHTML`, and that the docs still match the code.
+- **CI**: every pull request runs lint and the full test suite on GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)), so docs that drift from code fail the PR.
 - **Quality evals** (paid, planned): example topics from the guideline become the answer key; outputs are checked by code first, then by an LLM judge, then by a human. Examples are kept *out* of the prompts so the eval stays honest.
 
 ## Roadmap
