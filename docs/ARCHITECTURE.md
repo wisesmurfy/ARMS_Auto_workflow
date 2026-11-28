@@ -72,6 +72,8 @@ Option  →  selected_option.json {topic, frame, option, selected_at} (브라우
 |---|---|
 | `pipeline.py` | A1 → A2 → (A2.5) → A3 순서만 담당 |
 | `llm.py` | Claude API 호출을 모은 유일한 곳. 구조화 출력으로 Pydantic 모델을 받는다 ([ADR-0004](decisions/0004-claude-as-llm-provider.md)) |
+| `pubmed_client.py` | PubMed(E-utilities)와 통신하는 유일한 곳. 검색(esearch)→`SearchResult`, 논문 받기(efetch)→`PubMedRecord`. API 키는 선택 (Step 10, [ADR-0003](decisions/0003-pubmed-only-v1.md)) |
+| `pubmed_parse.py` | efetch XML → `PubMedRecord` 목록. 네트워크를 쓰지 않는 옮겨 적기만 (Step 10) |
 | `schemas.py` | 단계 사이를 오가는 데이터 모양 |
 | `module_a/*.py` | 단계별 변환 1개씩: `analyze_topic.py`(A1, Step 3), `build_options.py`(A2, Step 4) |
 | `prompts/*.md` | 앱 안의 LLM이 읽는 지시문. 코드와 분리 |
