@@ -110,3 +110,19 @@ button:disabled { opacity: 0.5; cursor: wait; }
   .pico-grid { grid-template-columns: repeat(2, 1fr); }
   .option-grid { grid-template-columns: 1fr; }
 }
+
+/* 탐색 등급(A2.5): Part 상자 안 아래쪽 */
+.grade-slot { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 0.85rem; color: var(--muted); }
+.grade { display: inline-block; font-weight: 700; padding: 1px 8px; border-radius: 99px; color: #fff; }
+.grade-A { background: #2f7d32; }
+.grade-B { background: #b5651d; }
+.grade-C { background: var(--error); }
+.grade-pending { background: var(--muted); }
+.grade-slot .unmet { margin: 4px 0; color: var(--text); }
+.grade-slot details { margin-top: 4px; }
+.grade-slot summary { cursor: pointer; color: var(--accent); }
+.papers { margin: 4px 0; padding-left: 18px; }
+.papers li { margin-bottom: 6px; color: var(--text); }
+.papers .flags { color: var(--part2); font-weight: 600; }
+.papers .reason { margin: 2px 0 0; color: var(--muted); font-size: 0.8rem; }
+.query { display: block; white-space: pre-wrap; word-break: break-word; font-size: 0.75rem; background: var(--surface); padding: 6px; border-radius: 6px; }
