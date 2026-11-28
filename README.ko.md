@@ -9,10 +9,11 @@ ARMS EvidOS는 학술 원고를 위한 작고 의도적으로 단순한 LLM **�
 Part 1 → 2 → 3으로 된 **서로 실질적으로 다른 구성안을 최대 3개** 설계한 뒤 하나를 추천하고 멈춥니다.
 **최종 선택은 사람이 합니다.**
 
-모듈 A 전체는 파이썬 약 400줄과 지시서 파일 2개입니다.
+모듈 A는 작은 파이썬 코드와 지시서 파일 4개로 이루어져 있습니다.
 단계의 순서는 모델이 아니라 코드가 정합니다.
 
 > **상태** — 모듈 A(주제 → 구성안 → 사람 선택)는 v1으로 완성되어 비밀번호로 보호된 웹 앱으로 동작합니다.
+> 사람이 고르기 전에 Part마다 PubMed 탐색 등급(A/B/C, **시험판**)이 붙습니다.
 > 모듈 B~D(PubMed 검색, 논문 선별, 원고 초안)는 예정입니다.
 
 ---
@@ -26,7 +27,7 @@ Part 1 → 2 → 3으로 된 **서로 실질적으로 다른 구성안을 최대
  ┌─────────────────────────────────────────────┐
  │ A. 질문 구조화와 구성안 선택                 │  ✅ v1
  │    A1 PICO 분석 → A2 구성안 3개              │
- │    → (A2.5 근거 등급화, 예정)                │
+ │    → A2.5 탐색 등급 (시험판)                 │
  │    → A3 사람 선택                            │
  └─────────────────────────────────────────────┘
     │  selected_option.json
@@ -110,18 +111,20 @@ TopicFrame   {population, exposure, comparison, outcome,
 OptionSet    {options: Option ×1~3, recommended, recommendation_reason, shortfall_reason?}
               Option = {name, flow, strength, parts: Part ×3}
               Part   = {title, role, rationale, bridge_question, grade}
-  │  [A2.5] 근거 등급화 자리 — v1은 grade = None, LLM에게는 숨김
+  │  [A2.5] module_a/grade_options.py — Part마다 LLM이 PubMed 검색식 → 상위 10건
+  │         → LLM이 초록마다 판정 → 코드가 가이드라인 표로 A/B/C 계산
   ▼
+GradeSet     {options: [{parts: PartGrade ×3}]}   (구성안보다 약 1분 늦게 도착)
   │  [A3] 사람이 브라우저에서 1개 선택 (Gate)
   ▼
-selected_option.json  {topic, frame, option, selected_at}
+selected_option.json  {topic, frame, option, grades?, selected_at}
 ```
 
 대부분의 일을 해내는 선택 몇 가지:
 
 - **에이전트가 아니라 워크플로.** [`pipeline.py`](src/evidos/pipeline.py)가 A1 → A2 순서를 고정합니다. 모델은 칸을 채울 뿐, 다음에 무엇을 할지 정하지 않습니다.
 - **모델로 가는 문은 하나.** 모든 LLM 호출은 [`llm.py`](src/evidos/llm.py)를 지납니다. Pydantic 스키마로 구조화 출력을 받고, *거절 → 즉시 중단*, *잘림·모양 오류 → 재시도(최대 3번)*. API가 강제하지 못하는 제약(Part 정확히 3개 등)은 받은 뒤 다시 검사합니다.
-- **스키마가 계약서.** [`schemas.py`](src/evidos/schemas.py)가 단계 사이 데이터의 단일 출처입니다. `grade` 칸은 있지만 LLM 스키마에서 빠져 있어 모델이 등급을 지어낼 수 없습니다.
+- **스키마가 계약서.** [`schemas.py`](src/evidos/schemas.py)가 단계 사이 데이터의 단일 출처입니다. 모델은 등급을 쓰지 않습니다. 초록마다 판정만 하고, A/B/C는 코드가 계산합니다.
 - **지시서는 파일.** 도메인 지시는 [`prompts/`](src/evidos/prompts/)에만 두고, 파이썬 문자열에 쓰지 않습니다. 의학 규칙은 [`docs/guideline-summary.md`](docs/guideline-summary.md) 한곳에 있습니다.
 - **기다리지 말고 흘려보내기.** [`api.py`](src/evidos/api.py)가 결과를 NDJSON 줄로 보내서, A2가 도는 동안 브라우저가 PICO 분석을 먼저 그립니다.
 - **외부 글은 데이터로만.** 주제와 모델 출력은 실행되지 않습니다. 지시서는 입력 안의 지시를 무시하라고 명시하고, 화면은 모델 글을 `textContent`로만 넣습니다.
@@ -154,6 +157,7 @@ docs/
 | [0003](docs/decisions/0003-pubmed-only-v1.md) | v1의 문헌 검색은 PubMed만 쓴다 |
 | [0004](docs/decisions/0004-claude-as-llm-provider.md) | 앱 안의 LLM은 Claude API를 쓴다 |
 | [0005](docs/decisions/0005-web-ui-on-vercel.md) | 모듈 A를 웹 앱으로 제공한다 (FastAPI + HTML, Vercel) |
+| [0006](docs/decisions/0006-exploratory-search-before-selection.md) | 고르기 전에 Part마다 PubMed 탐색 검색으로 등급을 매기고, 심층검색(B)은 고른 뒤에만 한다 |
 
 ## 검증
 
@@ -165,7 +169,7 @@ docs/
 
 - [x] A1 공통 분석 · A2 구성안 3개 · A3 사람 선택 · 웹 화면
 - [ ] 모듈 A 품질 평가
-- [ ] A2.5 근거 등급화 (A / B / C / 판정 보류), PubMed 일치율 기반
+- [x] A2.5 탐색 등급 (A / B / C / 판정 보류), PubMed 일치율 기반 — 시험판, 평가 필요
 - [ ] B · PubMed 검색 (E-utilities) — PubMed 연결 완료(검색·논문 받기·재시도), 검색식 만들기는 다음
 - [ ] C · 논문 선별
 - [ ] D · 문헌 요약과 Word 원고 초안

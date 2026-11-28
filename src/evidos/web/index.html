@@ -5,6 +5,7 @@
     ② 진행: A1 주제 분석 중 → A2 구성안 만드는 중 (경과 시간)
     ③ 공통 분석(A1): P·E/I·C·O 카드 + 핵심 질문·잠정 메시지·독자·통념
     ④ 구성안(A2): 안 1~3 카드(Part 1→2→3) + 추천 이유 → [이 안 선택] → selected_option.json 내려받기 (A3)
+    ⑤ 탐색 등급(A2.5): Part마다 A/B/C·일치 수·대표 논문 (시험판 안내 포함, ADR-0006)
 -->
 <html lang="ko">
   <head>
@@ -35,6 +36,7 @@
         <ol class="steps">
           <li id="step-a1">① 주제 분석 (약 10초)</li>
           <li id="step-a2">② 구성안 설계 (약 1분)</li>
+          <li id="step-a3">③ 탐색 등급: PubMed 검색·판정 (약 1분, 구성안은 먼저 볼 수 있음)</li>
         </ol>
         <p id="elapsed" class="muted"></p>
       </section>
@@ -51,6 +53,10 @@
         <h2>구성안</h2>
         <p id="recommendation" class="note"></p>
         <p id="shortfall" class="note warn" hidden></p>
+        <p id="grade-note" class="note warn" hidden>
+          탐색 등급(시험판): Part마다 PubMed 관련도순 상위 10건만 확인한 <b>문헌 확보 가능성</b>입니다.
+          근거의 확실성(GRADE)이 아니며, 대표 논문과 검색식을 보고 직접 검토해 주세요.
+        </p>
         <div id="option-list" class="option-grid"></div>
       </section>
     </main>

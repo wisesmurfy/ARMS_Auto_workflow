@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from evidos import api, llm
-from evidos.schemas import OptionSet, TopicFrame
+from evidos.schemas import GradeSet, OptionSet, TopicFrame
 
 FRAME = TopicFrame(
     population="p",
@@ -84,6 +84,7 @@ def test_streams_frame_then_options(client, monkeypatch):
         (ValueError("주제가 비어 있다"), "주제가 비어 있다"),
         (llm.LLMRefusalError("내부 상세"), "처리할 수 없습니다"),
         (llm.LLMOutputError("내부 상세"), "만들지 못했습니다"),
+        (api.pubmed_client.PubMedError("내부 상세"), "PubMed 검색에 문제"),
         (RuntimeError("sk-ant-비밀"), "알 수 없는 오류"),
     ],
 )
@@ -95,6 +96,31 @@ def test_failure_becomes_short_error_line(client, monkeypatch, error, expected):
     assert [line["step"] for line in lines] == ["frame", "error"]
     assert expected in lines[1]["message"]
     assert "내부 상세" not in lines[1]["message"] and "sk-ant" not in lines[1]["message"]
+
+
+def _grades() -> GradeSet:
+    search = dict(term="q", sort="relevance", count=10, pmids=[], searched_on="2026-11-28")
+    part = dict(grade="B", matched=5, checked=10, has_synthesis=False, has_recent=True)
+    part |= dict(has_human=True, unmet=["종합 근거 없음"], representative=[], search=search)
+    return GradeSet(options=[{"parts": [part] * 3}] * len(OPTIONS.options))
+
+
+def test_streams_grades_after_options(client, monkeypatch):
+    _fake_propose(monkeypatch, FRAME, OPTIONS, _grades())
+
+    lines = _lines(client.post("/api/propose", json={"topic": "주제"}, headers=PASSWORD))
+
+    assert [line["step"] for line in lines] == ["frame", "options", "grades"]
+    assert lines[2]["data"]["options"][0]["parts"][0]["grade"] == "B"
+
+
+def test_grading_failure_keeps_options_usable(client, monkeypatch):
+    _fake_propose(monkeypatch, FRAME, OPTIONS, RuntimeError("sk-ant-비밀"))
+
+    lines = _lines(client.post("/api/propose", json={"topic": "주제"}, headers=PASSWORD))
+
+    assert [line["step"] for line in lines] == ["frame", "options", "grade_error"]
+    assert "구성안은 그대로" in lines[2]["message"] and "sk-ant" not in lines[2]["message"]
 
 
 def test_web_page_is_served(client):

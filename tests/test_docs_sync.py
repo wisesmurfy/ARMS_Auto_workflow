@@ -2,7 +2,7 @@
 test_docs_sync.py — 코드를 바꾸고 문서를 안 고치면 실패하는 테스트 (CLAUDE.md Definition of Done)
 
   코드 (단일 출처)                     문서
-  schemas.py의 모델·필드      ──► ARCHITECTURE.md 데이터 흐름 그림(모듈 A·PubMed)에 모두 있는가
+  schemas.py의 모델·필드      ──► ARCHITECTURE.md 데이터 흐름 그림(모듈 A·PubMed·A2.5)에 모두 있는가
   src/evidos/*.py 파일        ──► ARCHITECTURE.md "파일 역할" 표에 모두 있는가
   src/evidos/module_* 폴더    ──► ARCHITECTURE.md 모듈 표에서 "예정"이 아닌가
   ARCHITECTURE.md의 ADR 링크  ──► docs/decisions/에 실제 파일이 있는가
@@ -36,6 +36,14 @@ SCHEMA_MODELS = [  # (모델, 그 모델이 그려진 ARCHITECTURE.md 절)
     (schemas.Part, "모듈 A 데이터 흐름"),
     (schemas.SearchResult, "PubMed 검색 데이터 흐름"),
     (schemas.PubMedRecord, "PubMed 검색 데이터 흐름"),
+    (schemas.SearchPlan, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.OptionQueries, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.RecordJudgments, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.PaperJudgment, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.PartGrade, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.EvidencePaper, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.GradeSet, "A2.5 탐색 등급 데이터 흐름"),
+    (schemas.OptionGrades, "A2.5 탐색 등급 데이터 흐름"),
 ]
 
 

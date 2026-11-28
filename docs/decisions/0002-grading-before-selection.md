@@ -1,6 +1,6 @@
 # ADR-0002: 근거 등급화는 사람이 고르기 전에 둔다 (A2.5)
 
-- 상태: Accepted (등급화 구현은 v1 범위 밖)
+- 상태: Accepted (등급화 구현은 v1 범위 밖) — "v1은 자리만 둔다" 부분은 Superseded by [ADR-0006](0006-exploratory-search-before-selection.md)
 - 날짜: 2026-10-03
 
 ## 배경
