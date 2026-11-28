@@ -14,11 +14,21 @@ schemas.py — 모듈 A의 단계 사이를 오가는 데이터 모양 (단일 �
     ▼
   Option
 
+  ── 모듈 B: PubMed 검색 (pubmed_client.py가 채운다. LLM 출력 아님) ──
+  검색식: str
+    │ esearch
+    ▼
+  SearchResult      검색 기록: 검색식·PubMed 해석·정렬·전체 건수·PMID 목록·검색일
+    │ efetch (PMID 목록)
+    ▼
+  list[PubMedRecord]  논문 1편: PMID·제목·초록·저널·연도·출판유형
+
 LLM 출력은 llm.py에서 이 모델들로 검사된다. 칸이 비거나 모양이 틀리면 여기서 걸린다.
 필드 description은 칸 이름표만 적는다. 작성 규칙은 prompts/*.md에 둔다.
 근거: 가이드라인 2항(공통 분석·Part 역할), 5항(출력 항목), ADR-0002(등급 자리)
 """
 
+from datetime import date
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -82,3 +92,30 @@ class OptionSet(_Schema):
         if len(self.options) < 3 and self.shortfall_reason is None:
             raise ValueError("구성안이 3개 미만이면 shortfall_reason이 필요하다")
         return self
+
+
+# ── 모듈 B: PubMed 검색 결과 ────────────────────────────────────────────────
+
+
+class SearchResult(_Schema):
+    """[esearch 출력] 검색 1번의 기록. 가이드라인 3항 Q1′ 기록 항목."""
+
+    term: str = Field(description="보낸 검색식")
+    query_translation: str | None = Field(default=None, description="PubMed가 해석한 검색식")
+    sort: Literal["relevance", "pub_date"] = Field(description="정렬")
+    count: int = Field(ge=0, description="전체 일치 건수")  # pmids 개수가 아니라 PubMed 전체
+    pmids: list[str] = Field(description="상위 PMID 목록")  # 예) ["40587168", "38892706"]
+    searched_on: date = Field(description="검색일")
+
+
+class PubMedRecord(_Schema):
+    """[efetch 출력] 논문 1편. 초록·연도가 없는 논문도 있다."""
+
+    pmid: str = Field(description="PMID")
+    title: str = Field(description="제목")
+    # 초록이 없으면 적합성을 확인할 수 없으므로 일치로 세지 않는다 (가이드라인 3항)
+    abstract: str | None = Field(default=None, description="초록")
+    journal: str = Field(description="저널")
+    year: int | None = Field(default=None, description="출판 연도")  # 최근 10년 점검용
+    # 예) ["Review", "Systematic Review"]. 논평·서신·철회 논문 걸러내기에 쓴다 (가이드라인 3항)
+    publication_types: list[str] = Field(description="출판유형")
