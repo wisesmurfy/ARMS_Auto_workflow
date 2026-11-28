@@ -166,7 +166,7 @@ docs/
 - [x] A1 공통 분석 · A2 구성안 3개 · A3 사람 선택 · 웹 화면
 - [ ] 모듈 A 품질 평가
 - [ ] A2.5 근거 등급화 (A / B / C / 판정 보류), PubMed 일치율 기반
-- [ ] B · PubMed 검색 (E-utilities)
+- [ ] B · PubMed 검색 (E-utilities) — PubMed 연결 완료(검색·논문 받기·재시도), 검색식 만들기는 다음
 - [ ] C · 논문 선별
 - [ ] D · 문헌 요약과 Word 원고 초안
 

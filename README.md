@@ -167,7 +167,7 @@ docs/
 - [x] A1 topic frame · A2 three outlines · A3 human selection · web UI
 - [ ] Quality evals for Module A
 - [ ] A2.5 evidence grading (A / B / C / pending) from PubMed hit rates
-- [ ] B · PubMed search (E-utilities)
+- [ ] B · PubMed search (E-utilities) — PubMed client done (search · fetch · retry), query building next
 - [ ] C · study selection
 - [ ] D · summaries and Word manuscript draft
 

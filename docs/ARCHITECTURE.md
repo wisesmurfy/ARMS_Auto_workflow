@@ -36,7 +36,7 @@ ARMS EvidOS는 **Workflow**다. 순서는 코드(`pipeline.py`)가 정하고, LL
 | 모듈 | 하는 일 | 넣는 것 | 나오는 것 | 상태 |
 |---|---|---|---|---|
 | A | 주제를 P·E/I·C·O로 분해하고 3-Part 구성안 3개 중 사람이 1개 선택 | 주제 문장 | `selected_option.json` | v1 개발 중 |
-| B | 선택된 구성안으로 PubMed 검색 | `selected_option.json` | `records.json` | 예정 |
+| B | 선택된 구성안으로 PubMed 검색 | `selected_option.json` | `records.json` | 개발 중 (PubMed 연결만, Step 10) |
 | C | 관련성 → 근거 수준 → 최신성 → 저널 품질 순으로 선별 | `records.json` | `selected_studies.json` | 예정 |
 | D | 문헌 요약과 원고 초안(Word) 작성 | `selected_studies.json` | 원고 초안 | 예정 |
 
@@ -65,6 +65,24 @@ Option  →  selected_option.json {topic, frame, option, selected_at} (브라우
 - 스키마의 정확한 필드는 `src/evidos/schemas.py`가 단일 출처다. `?`는 비어 있을 수 있는 칸이다.
 - 구성안이 3개 미만이면 `shortfall_reason`이 필수다 (가이드라인 5항: 억지로 3개를 채우지 않는다).
 - 의학 규칙(PICO, Part 역할)은 [guideline-summary.md](guideline-summary.md)가 단일 출처다.
+
+## PubMed 검색 데이터 흐름
+
+모듈 B와 A2.5 등급화가 함께 쓸 기초다 (Step 10). LLM을 부르지 않고 PubMed가 준 값을 그대로 옮겨 적는다.
+
+```
+검색식: str   예) "vitamin D AND fracture AND aged"
+  │  pubmed_client.search()   esearch, 관련도순 상위 10건 (가이드라인 3항)
+  ▼
+SearchResult  {term, query_translation?, sort, count, pmids, searched_on}
+  │  pubmed_client.fetch(pmids)   efetch → pubmed_parse.parse_articles()
+  ▼
+list[PubMedRecord]  {pmid, title, abstract?, journal, year?, publication_types}
+```
+
+- 검색식을 누가 만들지(A2의 Part별 LLM 작성 등)와 A/B/C 판정은 다음 Step에서 정한다.
+- API 키(`NCBI_API_KEY`)는 선택이다. 없으면 초당 3번 이하로 보낸다. 429·5xx·연결 실패는 최대 3번 시도한다.
+- 제목·저널이 없는 논문은 목록에서 빠지지만 `pmids`(분모)에는 남는다. 초록이 없으면 `abstract`가 비어 있다.
 
 ## 파일 역할
 
