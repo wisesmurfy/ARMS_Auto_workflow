@@ -9,10 +9,11 @@ You type a topic such as *"age-related sex hormone changes and cardiometabolic d
 it decomposes the topic into **P·E/I·C·O**, designs up to **three structurally different outlines**
 (each with Part 1 → 2 → 3), recommends one, and stops. **A human makes the final choice.**
 
-The whole of Module A is ~400 lines of Python plus two prompt files.
+Module A is a small Python codebase plus four prompt files.
 The order of steps lives in code, not in the model.
 
 > **Status** — Module A (topic → outlines → human selection) is complete as v1 and runs as a password-protected web app.
+> Each Part now gets an exploratory PubMed grade (A/B/C, **trial**) before the human chooses.
 > Modules B–D (PubMed search, study selection, manuscript draft) are planned.
 
 ---
@@ -26,7 +27,7 @@ The order of steps lives in code, not in the model.
  ┌─────────────────────────────────────────────┐
  │ A. Question structuring & option selection  │  ✅ v1
  │    A1 PICO analysis → A2 3 options          │
- │    → (A2.5 evidence grading, planned)       │
+ │    → A2.5 exploratory grading (trial)       │
  │    → A3 human selection                     │
  └─────────────────────────────────────────────┘
     │  selected_option.json
@@ -111,18 +112,20 @@ TopicFrame   {population, exposure, comparison, outcome,
 OptionSet    {options: Option ×1–3, recommended, recommendation_reason, shortfall_reason?}
               Option = {name, flow, strength, parts: Part ×3}
               Part   = {title, role, rationale, bridge_question, grade}
-  │  [A2.5] evidence grading slot — v1 keeps grade = None, hidden from the LLM
+  │  [A2.5] module_a/grade_options.py — per Part: LLM writes a PubMed query → top 10 results
+  │         → LLM judges each abstract → code computes A/B/C from the guideline table
   ▼
+GradeSet     {options: [{parts: PartGrade ×3}]}   (arrives ~1 min after the outlines)
   │  [A3] a human picks one in the browser (the Gate)
   ▼
-selected_option.json  {topic, frame, option, selected_at}
+selected_option.json  {topic, frame, option, grades?, selected_at}
 ```
 
 A few choices that do most of the work:
 
 - **Workflow, not agent.** [`pipeline.py`](src/evidos/pipeline.py) fixes the order A1 → A2. The model fills in each box; it never decides what happens next.
 - **One door to the model.** Every LLM call goes through [`llm.py`](src/evidos/llm.py): structured output against a Pydantic schema, then *refusal → stop*, *truncation or invalid shape → retry (max 3)*. Constraints the API cannot enforce (e.g. exactly 3 Parts) are re-checked client-side.
-- **Schemas are the contract.** [`schemas.py`](src/evidos/schemas.py) is the single source of truth for every hand-off. `grade` exists but is excluded from the LLM schema, so the model cannot fabricate one.
+- **Schemas are the contract.** [`schemas.py`](src/evidos/schemas.py) is the single source of truth for every hand-off. The model never writes a grade: it only judges each abstract, and code turns those judgments into A/B/C.
 - **Prompts are files.** Domain instructions live in [`prompts/`](src/evidos/prompts/), never in Python strings. Medical rules live in one place: [`docs/guideline-summary.md`](docs/guideline-summary.md).
 - **Stream, don't wait.** [`api.py`](src/evidos/api.py) sends results as NDJSON lines, so the browser renders the PICO frame while A2 is still running.
 - **Untrusted text stays data.** Topics and model output are never executed: prompts tell the model to ignore instructions inside the input, and the UI renders model text with `textContent` only.
@@ -167,7 +170,7 @@ docs/
 
 - [x] A1 topic frame · A2 three outlines · A3 human selection · web UI
 - [ ] Quality evals for Module A
-- [ ] A2.5 evidence grading (A / B / C / pending) from PubMed hit rates
+- [x] A2.5 exploratory grading (A / B / C / pending) from PubMed hit rates — trial, needs evals
 - [ ] B · PubMed search (E-utilities) — PubMed client done (search · fetch · retry), query building next
 - [ ] C · study selection
 - [ ] D · summaries and Word manuscript draft

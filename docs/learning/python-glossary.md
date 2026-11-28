@@ -22,3 +22,7 @@
 | 16 | `{**사전, "키": 값} \| {...}` | `**`는 사전 내용을 펼쳐 넣고, `\|`는 두 사전을 합친다 | pubmed_client.py:92 | 0 |
 | 17 | `[x] = 목록` | 목록에 정확히 1개가 있다고 보고 꺼낸다. 0개·2개면 오류 | tests/test_pubmed_parse.py | 0 |
 | 18 | `def __call__(self, ...)` | 객체를 함수처럼 부를 수 있게 한다. 테스트에서 가짜 함수 대신 쓴다 | tests/test_pubmed_client.py | 0 |
+| 19 | `frozenset({...})` + `.intersection(목록)` | 바꿀 수 없는 집합. 다른 목록과 겹치는 게 하나라도 있는지 빠르게 본다 | module_a/grade_evidence.py | 0 |
+| 20 | `for _, j in 짝목록` | `_`는 "이 값은 안 쓴다"는 표시. 짝 중 필요한 쪽만 꺼낸다 | module_a/grade_evidence.py | 0 |
+| 21 | `enumerate(목록, start=1)` | 항목과 함께 1부터 세는 번호를 준다 | module_a/write_queries.py | 0 |
+| 22 | `ThreadPoolExecutor` + `pool.map(함수, 목록)` | 일을 여러 작업자에게 동시에 맡기고, 결과는 원래 순서대로 모은다 | module_a/grade_options.py | 0 |
