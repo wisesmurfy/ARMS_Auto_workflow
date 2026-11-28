@@ -1,0 +1,32 @@
+# ci.yml — PR을 올리거나 main이 바뀔 때마다 GitHub가 린트·테스트를 자동으로 돌린다
+#   README·ARCHITECTURE가 코드와 어긋나도 여기서 ❌ (tests/test_docs_sync.py)
+#   실제 LLM API는 부르지 않는다 → 비밀값(API 키) 불필요, 비용 없음
+#   외부 Action은 2주 이상 된 버전의 커밋 해시로 고정한다 (공급망 보안)
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+        with:
+          python-version: "3.12"
+      - name: 설치 (uv.lock 그대로)
+        run: uv sync --locked
+      - name: 린트
+        run: uv run ruff check .
+      - name: 포맷 확인
+        run: uv run ruff format --check .
+      - name: 테스트 (문서-코드 일치 포함)
+        run: uv run pytest
