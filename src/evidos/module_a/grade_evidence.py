@@ -6,7 +6,7 @@ grade_evidence.py — [A2.5] Part 1개의 탐색 검색 결과를 A/B/C 등급�
     │  ② 논평·서신·철회 등은 일치로 세지 않는다. 분모에는 남긴다
     │  ③ 조건 4개: 일치 ≥5 · 종합 근거 · 최근 10년 · 사람 연구
     ▼
-  PartGrade {grade, matched/checked, has_*, unmet, representative_pmids, search}
+  PartGrade {grade, matched/checked, has_*, unmet, representative: EvidencePaper ×일치 수, search}
 
   등급 (가이드라인 3항 표)
     판정 보류  확인한 논문이 10건 미만
@@ -17,7 +17,14 @@ grade_evidence.py — [A2.5] Part 1개의 탐색 검색 결과를 A/B/C 등급�
   A/B/C는 문헌 확보 가능성 등급이다. GRADE의 근거 확실성이 아니다 (가이드라인 3항)
 """
 
-from evidos.schemas import Grade, PartGrade, PubMedRecord, RecordJudgments, SearchResult
+from evidos.schemas import (
+    EvidencePaper,
+    Grade,
+    PartGrade,
+    PubMedRecord,
+    RecordJudgments,
+    SearchResult,
+)
 
 TOP_N = 10  # 가이드라인 3항: 상위 10건 확인
 MIN_MATCH_FOR_A = 5
@@ -87,7 +94,17 @@ def grade_part(
         has_recent=has_recent,
         has_human=has_human,
         unmet=unmet,
-        representative_pmids=[r.pmid for r, _ in matched],
+        representative=[
+            EvidencePaper(
+                pmid=r.pmid,
+                title=r.title,
+                year=r.year,
+                human_population=j.human_population,
+                is_synthesis=j.is_synthesis,
+                reason=j.reason,
+            )
+            for r, j in matched
+        ],
         search=search,
     )
 

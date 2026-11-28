@@ -36,7 +36,10 @@ schemas.py — 모듈 A의 단계 사이를 오가는 데이터 모양 (단일 �
   RecordJudgments   논문별 PaperJudgment: Part 일치·사람 대상·종합 근거·이유
     │ 코드가 가이드라인 3항 표로 계산 (LLM은 등급 글자를 고르지 않는다)
     ▼
-  PartGrade         등급·일치 수/분모·조건 4개 충족 여부·미충족 사유·대표 PMID·검색 기록
+  PartGrade         등급·일치 수/분모·조건 4개 충족 여부·미충족 사유·대표 논문·검색 기록
+    │ 구성안마다 Part 3개씩 모음
+    ▼
+  GradeSet          OptionSet과 같은 순서의 OptionGrades ×(구성안 수)
 
 LLM 출력은 llm.py에서 이 모델들로 검사된다. 칸이 비거나 모양이 틀리면 여기서 걸린다.
 필드 description은 칸 이름표만 적는다. 작성 규칙은 prompts/*.md에 둔다.
@@ -173,6 +176,17 @@ class RecordJudgments(_Schema):
     judgments: list[PaperJudgment]
 
 
+class EvidencePaper(_Schema):
+    """[코드 출력의 1칸] 일치로 센 논문 1편. 화면의 대표 논문 목록에 쓴다."""
+
+    pmid: str
+    title: str
+    year: int | None
+    human_population: HumanMatch  # "일부"면 화면에 ▲
+    is_synthesis: bool
+    reason: str  # LLM의 판정 이유
+
+
 class PartGrade(_Schema):
     """[코드 출력] Part 1개의 탐색 등급과 그 근거. LLM이 채우지 않는다."""
 
@@ -183,5 +197,17 @@ class PartGrade(_Schema):
     has_recent: bool  # 일치 논문 중 최근 10년 내 ≥1편
     has_human: bool  # 일치 논문 중 P와 맞는 사람 연구 ≥1편
     unmet: list[str]  # 못 채운 조건. 예) ["일치 5/10 미만", "종합 근거 없음"]
-    representative_pmids: list[str]  # 일치 논문 PMID (가이드라인 3항 기록 항목)
+    representative: list[EvidencePaper]  # 일치 논문, 관련도순 (가이드라인 3항 기록 항목: 대표 PMID)
     search: SearchResult  # 이 등급을 낸 검색 기록
+
+
+class OptionGrades(_Schema):
+    """구성안 1개의 Part 1·2·3 등급. 몇 번째 안인지는 GradeSet.options의 위치로 정한다."""
+
+    parts: list[PartGrade] = Field(min_length=3, max_length=3)
+
+
+class GradeSet(_Schema):
+    """[A2.5 출력] OptionSet과 같은 순서로, 구성안마다 Part 등급. 화면이 구성안 카드에 붙인다."""
+
+    options: list[OptionGrades] = Field(min_length=1, max_length=3)

@@ -38,7 +38,8 @@ def _grade(judgments: list[PaperJudgment], records=None, search=None):
 def test_grade_a_when_all_four_conditions_met():
     result = _grade([_judge(p, match=int(p) < 6, synthesis=p == "0") for p in PMIDS])
     assert (result.grade, result.matched, result.checked, result.unmet) == ("A", 6, 10, [])
-    assert result.representative_pmids == ["0", "1", "2", "3", "4", "5"]
+    assert [p.pmid for p in result.representative] == ["0", "1", "2", "3", "4", "5"]
+    assert result.representative[0].is_synthesis and result.representative[0].reason == "r"
 
 
 def test_grade_b_when_one_condition_missing():
