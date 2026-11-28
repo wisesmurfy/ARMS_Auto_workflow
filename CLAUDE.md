@@ -8,6 +8,7 @@
 - 테스트(무료): `uv run pytest`
 - 평가(유료, 프롬프트 변경 시만): `uv run python -m evals.run`
 - 린트: `uv run ruff check . && uv run ruff format .`
+- CI: PR·main마다 GitHub Actions가 린트·테스트를 자동 실행 (`.github/workflows/ci.yml`). ❌면 merge하지 않는다
 
 ## Architecture rules
 - 순서는 `pipeline.py`가 정한다. LLM이 다음 단계를 고르게 만들지 말 것 (docs/decisions/0001)
